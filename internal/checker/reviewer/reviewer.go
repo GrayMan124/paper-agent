@@ -32,6 +32,11 @@ func GetLLMResponse(ctx context.Context) error {
 			},
 			Required: []string{"relevance_score", "reason"},
 		},
+		SystemInstruction: &genai.Content{
+			Parts: []*genai.Part{
+				{Text: "You are a relevance reviewer for scientific papers search. You will be presented with the initial prompt and a paper abstract. Return a relevance score between 1-10 and a reason behind the score. Please be strict in your judgment"},
+			},
+		},
 	}
 
 	resp, err := client.Models.GenerateContent(ctx, MODEL, genai.Text("just testing, return an integer between 1 and 10, provide a reason for choosing it."),
