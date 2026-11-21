@@ -47,8 +47,8 @@ func run(ctx context.Context, semantic *semanticscholar.SemanticScholarConfig, s
 	switch subcommand {
 	case "scholar":
 		return runScholar(ctx, subArgs, schol)
-	// case "api":
-	// 	return semantic.SemanticScholarAPI("Attention is all")
+	case "review":
+		return runReview(ctx, subArgs)
 	case "search_check":
 		return runCheck(ctx, subArgs, semantic, schol)
 	default:

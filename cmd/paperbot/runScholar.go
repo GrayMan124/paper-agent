@@ -86,6 +86,7 @@ func ScholarResults(schol scholar.Scholar, ctx context.Context, args []string) (
 	if *query == "" {
 		return nil, fmt.Errorf("Missing required flag -q (Query)")
 	}
+
 	log.Printf("Searching for %s...", *query)
 
 	results, err := schol.Search(ctx, *query, *limit)
