@@ -64,32 +64,11 @@ func runScholar(ctx context.Context, args []string, gs scholar.Scholar) error {
 	return nil
 }
 
-func ScholarResults(schol scholar.Scholar, ctx context.Context, args []string) ([]contract.Candidate, error) {
-	fs := flag.NewFlagSet("scholar", flag.ContinueOnError)
+func ScholarResults(schol scholar.Scholar, ctx context.Context, query string, limit int, fixture string) ([]contract.Candidate, error) {
 
-	query := fs.String("q", "", "Search Query")
-	limit := fs.Int("limit", 5, "Max results")
-	fixture := fs.String("fixture", "", "Path to local fixture JSON")
+	log.Printf("Searching for %s...", query)
 
-	if err := fs.Parse(args); err != nil {
-		return nil, err
-	}
-
-	if *fixture != "" {
-		//NOTE: Temporary solution, data is skipped for now it doesn't support fixtures
-		_, err := os.ReadFile(*fixture)
-		if err != nil {
-			return nil, err
-		}
-	}
-
-	if *query == "" {
-		return nil, fmt.Errorf("Missing required flag -q (Query)")
-	}
-
-	log.Printf("Searching for %s...", *query)
-
-	results, err := schol.Search(ctx, *query, *limit)
+	results, err := schol.Search(ctx, query, limit)
 	log.Printf("Retrieved: %v results from schol.Search", len(results))
 	if err != nil {
 		return nil, err

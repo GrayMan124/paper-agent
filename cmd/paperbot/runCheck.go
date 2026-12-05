@@ -2,7 +2,10 @@ package main
 
 import (
 	"context"
+	"flag"
+	"fmt"
 	"log"
+	"os"
 
 	"github.com/GrayMan124/paper-agent/internal/checker"
 	semanticscholar "github.com/GrayMan124/paper-agent/internal/checker/semanticScholar"
@@ -10,7 +13,29 @@ import (
 )
 
 func runCheck(ctx context.Context, args []string, semSearch *semanticscholar.SemanticScholarConfig, schol scholar.Scholar) error {
-	candidates, err := ScholarResults(schol, ctx, args)
+	fs := flag.NewFlagSet("scholar", flag.ContinueOnError)
+
+	query := fs.String("q", "", "Search Query")
+	limit := fs.Int("limit", 5, "Max results")
+	fixture := fs.String("fixture", "", "Path to local fixture JSON")
+
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+
+	if *fixture != "" {
+		//NOTE: Temporary solution, data is skipped for now it doesn't support fixtures
+		_, err := os.ReadFile(*fixture)
+		if err != nil {
+			return err
+		}
+	}
+
+	if *query == "" {
+		return fmt.Errorf("Missing required flag -q (Query)")
+	}
+
+	candidates, err := ScholarResults(schol, ctx, *query, *limit, *fixture)
 	log.Printf("Number of candidates retrieved: %v", len(candidates))
 	if err != nil {
 		return err
@@ -21,7 +46,7 @@ func runCheck(ctx context.Context, args []string, semSearch *semanticscholar.Sem
 	}
 	//NOTE: I think it would be good if the LLM agent responsible for seraching could check the results here before passing them into contract checking
 
-	results, err := checker.CheckScholarResults(candidates, semSearch)
+	results, err := checker.CheckScholarResults(candidates, semSearch, *query, ctx)
 
 	if err != nil {
 		return err

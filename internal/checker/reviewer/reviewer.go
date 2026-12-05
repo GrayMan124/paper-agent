@@ -2,16 +2,24 @@ package reviewer
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log"
 	"os"
 
+	"github.com/GrayMan124/paper-agent/internal/contract"
 	"google.golang.org/genai"
 )
 
+type GeminiResponse struct {
+	RelevanceScore int    `json:"relevance_score"`
+	Reason         string `json:"reason"`
+}
+
 const MODEL = "gemini-3.5-flash-lite"
 
-func GetLLMResponse(ctx context.Context) error {
+func getLLMResponse(ctx context.Context, initialPrompt, abstract string) (GeminiResponse, error) {
+	fmt.Printf("Got prompt: %s and abstact:\n%s", initialPrompt, abstract)
 	APIKEY := os.Getenv("GOOGLE_API_KEY")
 	client, err := genai.NewClient(ctx, &genai.ClientConfig{
 		APIKey:  APIKEY,
@@ -19,7 +27,7 @@ func GetLLMResponse(ctx context.Context) error {
 	})
 	log.Println("Initialized client")
 	if err != nil {
-		return err
+		return GeminiResponse{}, err
 	}
 
 	config := &genai.GenerateContentConfig{
@@ -39,13 +47,27 @@ func GetLLMResponse(ctx context.Context) error {
 		},
 	}
 
-	resp, err := client.Models.GenerateContent(ctx, MODEL, genai.Text("just testing, return an integer between 1 and 10, provide a reason for choosing it."),
+	resp, err := client.Models.GenerateContent(ctx, MODEL, genai.Text(fmt.Sprintf("Initial prompt: %s\nPaper Abstract:%s", initialPrompt, abstract)),
 		config,
 	)
-	log.Println("Got response")
+	if err != nil {
+		return GeminiResponse{}, err
+	}
+
+	var geminiResponse GeminiResponse
+	if err := json.Unmarshal([]byte(resp.Text()), &geminiResponse); err != nil {
+		return GeminiResponse{}, err
+	}
+	fmt.Printf("Returned:\nRelevance Score: %v\nReason: %s", geminiResponse.RelevanceScore, geminiResponse.Reason)
+	return geminiResponse, nil
+}
+
+func GetRelevance(ctx context.Context, intialPromopt string, checkResult *contract.Result) error {
+	llmRel, err := getLLMResponse(ctx, intialPromopt, *checkResult.Canonical.Abstract)
 	if err != nil {
 		return err
 	}
-	fmt.Println(resp.Text())
+	checkResult.Relevance = llmRel.RelevanceScore
+	checkResult.RelevanceReason = llmRel.Reason
 	return nil
 }

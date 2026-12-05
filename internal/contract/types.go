@@ -11,11 +11,12 @@ type Candidate struct {
 }
 
 type Result struct {
-	ResultID  string    `json:"result_id"`
-	Status    string    `json:"status"`
-	Reason    string    `json:"reason"`
-	Relevance int       `json:"relevance"`
-	Canonical Canonical `json:"canonical"`
+	ResultID        string    `json:"result_id"`
+	Status          string    `json:"status"`
+	Reason          string    `json:"reason"`
+	Relevance       int       `json:"relevance"`
+	RelevanceReason string    `json:"relevance_reason"`
+	Canonical       Canonical `json:"canonical"`
 }
 type Canonical struct {
 	Title    string   `json:"title"`

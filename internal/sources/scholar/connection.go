@@ -14,8 +14,8 @@ type Scholar struct {
 
 func (s Scholar) Search(ctx context.Context, query string, n int) ([]ScholarHit, error) {
 	client := mcp.NewClient(&mcp.Implementation{
-		Name:    "paperbot",
-		Version: "0.0.2",
+		Name:    "paper-agent-search",
+		Version: "0.0.3",
 	}, nil)
 	cmd := exec.Command(s.Config.McpServers.GoogleScholar.Command, s.Config.McpServers.GoogleScholar.Args...)
 	session, err := client.Connect(ctx, &mcp.CommandTransport{Command: cmd}, nil)

@@ -5,3 +5,4 @@ mcp_servers.json
 fixtures/scholar/*
 results_tmp/*
 .env
+todo.md

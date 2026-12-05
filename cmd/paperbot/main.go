@@ -32,7 +32,7 @@ func main() {
 	gsc, err := scholar.BuildConfig("./mcp_servers.json")
 	schol := scholar.Scholar{Config: gsc}
 	if err := run(ctx, &ss, schol, os.Args[1:]); err != nil {
-		log.Fatalf("Failed create google scholar with error: %v", err)
+		// log.Fatalf("Failed create google scholar with error: %v", err)
 	}
 
 }

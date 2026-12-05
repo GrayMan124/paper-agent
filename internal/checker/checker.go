@@ -1,6 +1,8 @@
 package checker
 
 import (
+	"context"
+	"github.com/GrayMan124/paper-agent/internal/checker/reviewer"
 	semanticscholar "github.com/GrayMan124/paper-agent/internal/checker/semanticScholar"
 	"github.com/GrayMan124/paper-agent/internal/contract"
 	"log"
@@ -15,7 +17,7 @@ type compareResult struct {
 }
 
 func CheckScholarResults(candidates []contract.Candidate,
-	semanticScholarConfig *semanticscholar.SemanticScholarConfig) ([]contract.Result, error) {
+	semanticScholarConfig *semanticscholar.SemanticScholarConfig, initialPrompt string, ctx context.Context) ([]contract.Result, error) {
 
 	semSearchResults := make([]semanticscholar.SemanticResult, len(candidates))
 
@@ -49,6 +51,10 @@ func CheckScholarResults(candidates []contract.Candidate,
 					Authors:  nil,
 					Abstract: &semSearchResults[i].Data[id].Abstract,
 				},
+			}
+			err := reviewer.GetRelevance(ctx, initialPrompt, &res)
+			if err != nil {
+				log.Fatal(err)
 			}
 		} else {
 			res = contract.Result{
