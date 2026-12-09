@@ -10,6 +10,7 @@ import (
 	"time"
 
 	semanticscholar "github.com/GrayMan124/paper-agent/internal/checker/semanticScholar"
+	"github.com/GrayMan124/paper-agent/internal/sources/openalex"
 	"github.com/GrayMan124/paper-agent/internal/sources/scholar"
 	"github.com/joho/godotenv"
 )
@@ -51,6 +52,8 @@ func run(ctx context.Context, semantic *semanticscholar.SemanticScholarConfig, s
 		return runReview(ctx, subArgs)
 	case "search_check":
 		return runCheck(ctx, subArgs, semantic, schol)
+	case "search_alex":
+		return openalex.OpenAlexSearch("Attention is all")
 	default:
 		return fmt.Errorf("Unknown command: %q", subcommand)
 	}
