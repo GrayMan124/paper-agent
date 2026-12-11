@@ -13,8 +13,8 @@ import (
 )
 
 func runCheck(ctx context.Context, args []string, semSearch *semanticscholar.SemanticScholarConfig, schol scholar.Scholar) error {
-	fs := flag.NewFlagSet("scholar", flag.ContinueOnError)
-
+	fs := flag.NewFlagSet("search", flag.ContinueOnError)
+	log.Printf("%v", args)
 	query := fs.String("q", "", "Search Query")
 	limit := fs.Int("limit", 5, "Max results")
 	fixture := fs.String("fixture", "", "Path to local fixture JSON")
