@@ -10,7 +10,6 @@ import (
 	"time"
 
 	semanticscholar "github.com/GrayMan124/paper-agent/internal/checker/semanticScholar"
-	"github.com/GrayMan124/paper-agent/internal/sources/scholar"
 	"github.com/joho/godotenv"
 )
 
@@ -29,15 +28,13 @@ func main() {
 		LastReq: time.Now(),
 	}
 	// Preparing google scholar
-	gsc, err := scholar.BuildConfig("./mcp_servers.json")
-	schol := scholar.Scholar{Config: gsc}
-	if err := run(ctx, &ss, schol, os.Args[1:]); err != nil {
+	if err := run(ctx, &ss, os.Args[1:]); err != nil {
 		log.Fatalf("Failed create google scholar with error: %v", err)
 	}
 
 }
 
-func run(ctx context.Context, semantic *semanticscholar.SemanticScholarConfig, schol scholar.Scholar, args []string) error {
+func run(ctx context.Context, semantic *semanticscholar.SemanticScholarConfig, args []string) error {
 	if len(args) == 0 {
 		return fmt.Errorf("Expected subcommand (e.g. 'Scholar')")
 	}
@@ -45,14 +42,12 @@ func run(ctx context.Context, semantic *semanticscholar.SemanticScholarConfig, s
 	subcommand := args[0]
 	subArgs := args[1:]
 	switch subcommand {
-	case "scholar":
-		return runScholar(ctx, subArgs, schol)
 	case "review":
 		return runReview(ctx, subArgs)
 	case "search_check":
-		return runCheck(ctx, subArgs, semantic, schol)
-	case "search_alex":
-		return runAlex(ctx, subArgs)
+		return runCheck(ctx, subArgs, semantic)
+	case "search":
+		return runAlex(subArgs)
 	default:
 		return fmt.Errorf("Unknown command: %q", subcommand)
 	}

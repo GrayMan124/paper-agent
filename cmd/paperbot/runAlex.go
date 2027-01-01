@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"flag"
 	"log"
 
@@ -9,7 +8,7 @@ import (
 	"github.com/GrayMan124/paper-agent/internal/sources/openalex"
 )
 
-func runAlex(ctx context.Context, args []string) error {
+func runAlex(args []string) error {
 	log.Printf("Running Search with: %v", args)
 	fs := flag.NewFlagSet("search_alex", flag.ContinueOnError)
 
