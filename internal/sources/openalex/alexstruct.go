@@ -13,7 +13,7 @@ type AlexResponse struct {
 		Doi     string `json:"doi"`
 		Year    int64  `json:"publication_year"`
 		Authors []struct {
-			Name        string   `json:"display_name"`
+			Name        string   `json:"raw_author_name"`
 			Affiliation []string `json:"raw_affiliation_strings"`
 		} `json:"authorships"`
 		Location struct {

@@ -1,13 +1,13 @@
 package contract
 
 type Candidate struct {
-	ResultId   string  `json:"result_id"`
-	Title      string  `json:"title"`
-	AuthorsRaw string  `json:"authors_raw"`
-	Year       *int    `json:"year"`
-	Link       *string `json:"link"`
-	Doi        *string `json:"doi"`
-	ArxivId    *string `json:"arxiv_id"`
+	ResultId   string   `json:"result_id"`
+	Title      string   `json:"title"`
+	AuthorsRaw []string `json:"authors"`
+	Year       *int     `json:"year"`
+	Link       *string  `json:"link"`
+	Doi        *string  `json:"doi"`
+	ArxivId    *string  `json:"arxiv_id"`
 }
 
 type Result struct {
