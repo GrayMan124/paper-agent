@@ -9,12 +9,13 @@ import (
 
 	"github.com/GrayMan124/paper-agent/internal/checker"
 	semanticscholar "github.com/GrayMan124/paper-agent/internal/checker/semanticScholar"
-	"github.com/GrayMan124/paper-agent/internal/sources/scholar"
+	"github.com/GrayMan124/paper-agent/internal/contract"
+	"github.com/GrayMan124/paper-agent/internal/sources/openalex"
 )
 
-func runCheck(ctx context.Context, args []string, semSearch *semanticscholar.SemanticScholarConfig, schol scholar.Scholar) error {
-	fs := flag.NewFlagSet("scholar", flag.ContinueOnError)
-
+func runCheck(ctx context.Context, args []string, semSearch *semanticscholar.SemanticScholarConfig) error {
+	fs := flag.NewFlagSet("search", flag.ContinueOnError)
+	log.Printf("%v", args)
 	query := fs.String("q", "", "Search Query")
 	limit := fs.Int("limit", 5, "Max results")
 	fixture := fs.String("fixture", "", "Path to local fixture JSON")
@@ -35,18 +36,22 @@ func runCheck(ctx context.Context, args []string, semSearch *semanticscholar.Sem
 		return fmt.Errorf("Missing required flag -q (Query)")
 	}
 
-	candidates, err := ScholarResults(schol, ctx, *query, *limit, *fixture)
-	log.Printf("Number of candidates retrieved: %v", len(candidates))
+	alexResp, err := openalex.OpenAlexSearch(*query, *limit)
+	log.Printf("alexResponse: \n%v", alexResp)
 	if err != nil {
 		return err
 	}
-
-	for i, cand := range candidates {
-		log.Printf("Candidate: %v\nTitle:%s\nAuthors:%s\nYear:%v\nURL:%s\n\n", i, cand.Title, cand.AuthorsRaw, *cand.Year, *cand.Link)
+	cands, err := contract.TranslateAlexResults(alexResp)
+	if err != nil {
+		return err
+	}
+	log.Printf("Number of candidates retrieved: %v", len(cands))
+	for i, cand := range cands {
+		log.Printf("Candidate: %v\nTitle:%s\nAuthors:%s\nYear:%v\nDOI:%s\n\n", i, cand.Title, cand.AuthorsRaw[0], *cand.Year, *cand.Doi)
 	}
 	//NOTE: I think it would be good if the LLM agent responsible for seraching could check the results here before passing them into contract checking
 
-	results, err := checker.CheckScholarResults(candidates, semSearch, *query, ctx)
+	results, err := checker.CheckScholarResults(cands, semSearch, *query, ctx)
 
 	if err != nil {
 		return err
