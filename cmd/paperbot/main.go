@@ -42,12 +42,16 @@ func run(ctx context.Context, semantic *semanticscholar.SemanticScholarConfig, a
 	subcommand := args[0]
 	subArgs := args[1:]
 	switch subcommand {
-	case "review":
-		return runReview(ctx, subArgs)
-	case "search_check":
-		return runCheck(ctx, subArgs, semantic)
+	case "search_review":
+		candidates, err := runAlex(subArgs)
+		if err != nil {
+			return err
+		}
+		_, err = runCheck(ctx, subArgs, candidates, semantic)
+		return err
 	case "search":
-		return runAlex(subArgs)
+		_, err := runAlex(subArgs)
+		return err
 	default:
 		return fmt.Errorf("Unknown command: %q", subcommand)
 	}
